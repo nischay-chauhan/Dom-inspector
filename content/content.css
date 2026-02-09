@@ -1,0 +1,22 @@
+/* Content styles - minimal injection to avoid affecting page styles */
+
+/* Visual indicator when inspector is active (optional overlay) */
+[data-dom-inspector-highlight] {
+  outline: 2px solid #6366f1 !important;
+  outline-offset: 2px !important;
+  background-color: rgba(99, 102, 241, 0.1) !important;
+}
+
+/* Animation for highlight */
+@keyframes dom-inspector-pulse {
+  0%, 100% {
+    outline-color: #6366f1;
+  }
+  50% {
+    outline-color: #818cf8;
+  }
+}
+
+[data-dom-inspector-highlight-animate] {
+  animation: dom-inspector-pulse 1s ease-in-out infinite;
+}
