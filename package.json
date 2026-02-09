@@ -1,0 +1,22 @@
+{
+    "name": "smart-dom-inspector",
+    "version": "1.0.0",
+    "description": "Chrome Extension for real-time DOM analysis and performance tracking",
+    "private": true,
+    "scripts": {
+        "dev": "npx tailwindcss -i ./popup/popup.src.css -o ./popup/popup.css --watch",
+        "build": "npx tailwindcss -i ./popup/popup.src.css -o ./popup/popup.css --minify"
+    },
+    "devDependencies": {
+        "tailwindcss": "^3.4.0",
+        "postcss": "^8.4.32",
+        "autoprefixer": "^10.4.16"
+    },
+    "keywords": [
+        "chrome-extension",
+        "dom-inspector",
+        "performance",
+        "developer-tools"
+    ],
+    "license": "MIT"
+}
