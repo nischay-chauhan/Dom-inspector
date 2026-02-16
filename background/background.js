@@ -16,6 +16,6 @@ chrome.action.onClicked.addListener((tab) => {
 
     chrome.scripting.executeScript({
         target: { tabId: tab.id },
-        files: ['content/dom-analyzer.js', 'content/performance-tracker.js', 'content/content.js']
+        files: ['content/framework-detector.js', 'content/component-analyzer.js', 'content/dom-analyzer.js', 'content/performance-tracker.js', 'content/accessibility-analyzer.js', 'content/content.js']
     }).catch(() => { });
 });

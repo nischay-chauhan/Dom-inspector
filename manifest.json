@@ -1,38 +1,40 @@
 {
   "manifest_version": 3,
   "name": "Smart DOM Inspector",
-  "version": "1.0.0",
-  "description": "Real-time DOM analysis, performance tracking, and memory leak detection for web developers",
+  "version": "1.2.0",
+  "description": "Real-time DOM analysis, performance tracking, memory leak detection, and framework component inspection for web developers",
   "author": "Nischay",
-  
   "permissions": [
     "activeTab",
     "scripting",
     "tabs",
     "storage"
   ],
-  
   "host_permissions": [
     "<all_urls>"
   ],
-  
   "background": {
     "service_worker": "background/background.js"
   },
-  
   "content_scripts": [
     {
-      "matches": ["<all_urls>"],
+      "matches": [
+        "<all_urls>"
+      ],
       "js": [
+        "content/framework-detector.js",
+        "content/component-analyzer.js",
         "content/dom-analyzer.js",
         "content/performance-tracker.js",
+        "content/accessibility-analyzer.js",
         "content/content.js"
       ],
-      "css": ["content/content.css"],
+      "css": [
+        "content/content.css"
+      ],
       "run_at": "document_end"
     }
   ],
-  
   "action": {
     "default_popup": "popup/popup.html",
     "default_icon": {
@@ -42,7 +44,6 @@
     },
     "default_title": "Smart DOM Inspector"
   },
-  
   "icons": {
     "16": "assets/icons/icon16.png",
     "48": "assets/icons/icon48.png",

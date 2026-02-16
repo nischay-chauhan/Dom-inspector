@@ -6,11 +6,17 @@
 
     let domAnalyzer = null;
     let performanceTracker = null;
+    let frameworkDetector = null;
+    let componentAnalyzer = null;
+    let accessibilityAnalyzer = null;
 
     function initialize() {
         try {
             domAnalyzer = new DOMAnalyzer();
             performanceTracker = new PerformanceTracker();
+            frameworkDetector = new FrameworkDetector();
+            componentAnalyzer = new ComponentAnalyzer();
+            accessibilityAnalyzer = new AccessibilityAnalyzer();
 
             domAnalyzer.trackReRenders();
             performanceTracker.start();
@@ -19,7 +25,7 @@
         }
     }
 
-    function getMetrics() {
+    async function getMetrics() {
         if (!domAnalyzer || !performanceTracker) {
             initialize();
         }
@@ -27,6 +33,43 @@
         try {
             const domMetrics = domAnalyzer.getMetrics();
             const perfMetrics = performanceTracker.getFormattedMetrics();
+
+            let frameworkInfo = { name: 'None Detected', version: null, confidence: 0, detected: false };
+            let componentMetrics = {
+                componentTree: null,
+                hotspots: [],
+                totalTrackedComponents: 0,
+                totalRenders: 0,
+                totalUnnecessaryRenders: 0
+            };
+
+            if (frameworkDetector) {
+                try {
+                    const detection = await frameworkDetector.detect();
+                    frameworkInfo = {
+                        name: detection.detected ? detection.name : 'None Detected',
+                        version: detection.version,
+                        confidence: detection.confidence,
+                        detected: detection.detected
+                    };
+
+                    if (detection.detected && componentAnalyzer) {
+                        componentAnalyzer.setFrameworkData(detection);
+                        componentMetrics = componentAnalyzer.getMetrics();
+                    }
+                } catch (e) {
+                    console.error('[Smart DOM Inspector] Framework detection error:', e);
+                }
+            }
+
+            let a11yMetrics = null;
+            if (accessibilityAnalyzer) {
+                try {
+                    a11yMetrics = accessibilityAnalyzer.analyze();
+                } catch (e) {
+                    console.error('[Smart DOM Inspector] Accessibility analysis error:', e);
+                }
+            }
 
             return {
                 dom: {
@@ -48,6 +91,9 @@
                     longTaskCount: perfMetrics.longTaskCount,
                     longTasks: perfMetrics.longTasks
                 },
+                framework: frameworkInfo,
+                components: componentMetrics,
+                accessibility: a11yMetrics,
                 suggestions: domMetrics.suggestions,
                 timestamp: Date.now(),
                 url: window.location.href
@@ -61,12 +107,18 @@
         if (domAnalyzer) {
             domAnalyzer.resetReRenderCount();
         }
+        if (componentAnalyzer) {
+            componentAnalyzer.reset();
+        }
     }
 
     chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         if (message.type === 'GET_METRICS') {
-            const metrics = getMetrics();
-            sendResponse({ success: true, data: metrics });
+            getMetrics().then(metrics => {
+                sendResponse({ success: true, data: metrics });
+            }).catch(err => {
+                sendResponse({ success: false, error: err.message });
+            });
             return true;
         }
 
@@ -85,6 +137,8 @@
     window.addEventListener('beforeunload', () => {
         if (domAnalyzer) domAnalyzer.destroy();
         if (performanceTracker) performanceTracker.stop();
+        if (componentAnalyzer) componentAnalyzer.destroy();
+        accessibilityAnalyzer = null;
     });
 
     if (document.readyState === 'loading') {
